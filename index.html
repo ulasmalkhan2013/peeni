@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Peeni — AI Research Workspace</title>
+  <title>Peeni — AI Research Assistant</title>
   <meta name="theme-color" content="#4f46e5" />
-  <meta name="description" content="Peeni: AI Research Assistant, Live Paper Search, Citation Generator & Library." />
+  <meta name="description" content="Peeni: Conversational AI Research Assistant, Paper Search, Citation Generator & Library." />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -35,32 +35,32 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; transition: background 0.2s, color 0.2s; }
     header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(19, 26, 49, 0.88); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); padding: 12px 18px;
-      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(19, 26, 49, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    body.light header { background: rgba(255, 255, 255, 0.9); }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.3px; }
+    body.light header { background: rgba(255, 255, 255, 0.92); }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.2rem; }
     .logo {
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, var(--primary), var(--accent));
       display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 1.1rem;
     }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
     .btn {
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
-      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+      display: inline-flex; align-items: center; gap: 5px; transition: 0.15s; text-decoration: none;
     }
     .btn:hover { border-color: var(--primary); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
-    main { max-width: 980px; margin: 0 auto; padding: 20px 16px; }
-    .desktop-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    main { max-width: 940px; margin: 0 auto; padding: 16px; }
+    .desktop-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn {
-      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      padding: 9px 15px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .mobile-nav {
@@ -69,8 +69,8 @@
       padding: 8px 4px; justify-content: space-around;
     }
     .mobile-nav button {
-      background: none; border: none; color: var(--muted); font-size: 0.72rem;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px;
+      background: none; border: none; color: var(--muted); font-size: 0.7rem;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 6px;
     }
     .mobile-nav button.active { color: var(--accent); font-weight: 700; }
     @media (max-width: 680px) {
@@ -79,41 +79,61 @@
     }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
     }
-    .hero {
-      background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(34,211,238,0.1));
-      border-color: rgba(99,102,241,0.4);
-    }
-    h1 { font-size: 1.55rem; margin-bottom: 6px; }
-    h2 { font-size: 1.15rem; margin-bottom: 10px; }
-    p.sub { color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
-    .input-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    h2 { font-size: 1.15rem; margin-bottom: 8px; }
+    p.sub { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+    .input-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     input, textarea, select {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 11px 13px; font-size: 0.94rem; outline: none;
     }
     input:focus, textarea:focus, select:focus { border-color: var(--primary); }
-    .input-row input { flex: 1; min-width: 200px; }
+    .input-row input { flex: 1; min-width: 180px; }
     .section { display: none; }
     .section.active { display: block; animation: fade 0.2s ease; }
     @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .chat-box {
+      display: flex; flex-direction: column; gap: 12px;
+      height: 55vh; min-height: 320px; max-height: 520px;
+      overflow-y: auto; padding: 12px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 12px; margin-top: 10px;
+    }
+    .msg {
+      max-width: 86%; padding: 11px 14px; border-radius: 14px;
+      font-size: 0.93rem; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word;
+    }
+    .msg.user {
+      align-self: flex-end; background: var(--primary); color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-bottom-left-radius: 4px;
+    }
+    .msg-label { font-size: 0.72rem; font-weight: 700; opacity: 0.75; margin-bottom: 4px; display: block; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .chip {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
     .paper-item {
       border: 1px solid var(--border); background: var(--bg); border-radius: 12px;
       padding: 14px; margin-top: 12px;
     }
-    .paper-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; color: var(--text); }
+    .paper-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
     .paper-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
     .paper-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem;
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.73rem;
       background: var(--surface-2); color: var(--accent); border: 1px solid var(--border);
     }
     .output-box {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
       padding: 14px; margin-top: 12px; white-space: pre-wrap; line-height: 1.6; font-size: 0.92rem;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
     .toast {
       position: fixed; bottom: 82px; right: 16px; background: var(--success); color: #fff;
       padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 0.88rem;
@@ -127,29 +147,60 @@
   <div class="brand">
     <div class="logo">P</div>
     <span>Peeni</span>
-    <span class="badge">Research AI</span>
+    <span class="badge" id="aiStatusBadge">Smart Mode</span>
   </div>
   <div class="header-actions">
-    <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">☀️ Light</button>
-    <button class="btn btn-primary btn-sm" id="installBtn" onclick="installApp()">📲 Get App</button>
+    <button class="btn btn-sm" onclick="switchTab('app')">⚙️ AI Key</button>
+    <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">☀️</button>
+    <button class="btn btn-primary btn-sm" onclick="installApp()">📲 App</button>
   </div>
 </header>
 
 <main>
   <nav class="desktop-nav">
-    <button class="tab-btn active" onclick="switchTab('search', this)">🔍 Discover Papers</button>
-    <button class="tab-btn" onclick="switchTab('analyzer', this)">🧠 AI Analyzer</button>
+    <button class="tab-btn active" onclick="switchTab('ai', this)">💬 Ask Peeni AI</button>
+    <button class="tab-btn" onclick="switchTab('search', this)">🔍 Discover Papers</button>
+    <button class="tab-btn" onclick="switchTab('analyzer', this)">🧠 Analyzer</button>
     <button class="tab-btn" onclick="switchTab('cite', this)">📚 Cite</button>
     <button class="tab-btn" onclick="switchTab('library', this)">🗂️ Library</button>
-    <button class="tab-btn" onclick="switchTab('app', this)">⚙️ App & AI Setup</button>
+    <button class="tab-btn" onclick="switchTab('app', this)">⚙️ AI & App Setup</button>
   </nav>
 
-  <section id="tab-search" class="section active">
-    <div class="card hero">
-      <h1>Research Faster with Peeni</h1>
-      <p class="sub">Search real peer-reviewed papers, analyze abstracts with AI, generate instant citations, and save notes—all inside Peeni's installable app.</p>
+  <section id="tab-ai" class="section active">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h2>Ask Peeni AI</h2>
+          <p class="sub">Chat with Peeni for answers, explanations, and research help.</p>
+        </div>
+        <button class="btn btn-sm" onclick="clearChat()">🗑️ Clear Chat</button>
+      </div>
+
+      <div class="chips">
+        <button class="chip" onclick="quickAsk('What is your name?')">What is your name?</button>
+        <button class="chip" onclick="quickAsk('Explain artificial intelligence simply')">Explain AI simply</button>
+        <button class="chip" onclick="quickAsk('What can you help me with?')">What can you do?</button>
+      </div>
+
+      <div id="chatMessages" class="chat-box">
+        <div class="msg bot">
+          <span class="msg-label">Peeni AI</span>Hi! I'm <strong>Peeni</strong>, your AI Research Assistant. Ask me anything—like <em>"What is your name?"</em>, <em>"Explain machine learning"</em>, or add a free Gemini API key in <strong>⚙️ AI Key</strong> for full AI conversation!
+        </div>
+      </div>
+
       <div class="input-row">
-        <input id="searchInput" type="text" placeholder="Search any topic (e.g., machine learning healthcare, climate change)..." onkeydown="if(event.key==='Enter') searchPapers()" />
+        <input id="chatInput" type="text" placeholder="Ask Peeni anything..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="btn btn-primary" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-search" class="section">
+    <div class="card">
+      <h2>Discover Academic Papers</h2>
+      <p class="sub">Search real peer-reviewed studies from OpenAlex and send them to the Analyzer or Citation tool.</p>
+      <div class="input-row">
+        <input id="searchInput" type="text" placeholder="Search topic (e.g., neural networks, climate change)..." onkeydown="if(event.key==='Enter') searchPapers()" />
         <button class="btn btn-primary" onclick="searchPapers()">Search Papers</button>
       </div>
     </div>
@@ -158,9 +209,9 @@
 
   <section id="tab-analyzer" class="section">
     <div class="card">
-      <h2>AI Paper & Abstract Analyzer</h2>
-      <p class="sub">Paste any research abstract, paragraph, or topic below. Works offline automatically, or uses Google Gemini if you add a free API key in Settings.</p>
-      <textarea id="analyzeInput" rows="6" style="margin-top:12px;" placeholder="Paste an abstract or research text here..."></textarea>
+      <h2>Paper & Abstract Analyzer</h2>
+      <p class="sub">Paste any research abstract or paragraph below to get key findings and research questions.</p>
+      <textarea id="analyzeInput" rows="6" style="margin-top:10px;" placeholder="Paste an abstract or research text here..."></textarea>
       <div class="input-row">
         <select id="analyzeMode" style="max-width:240px;">
           <option value="summary">Key Findings & Summary</option>
@@ -168,7 +219,7 @@
           <option value="simplify">Explain Simply (Plain English)</option>
         </select>
         <button class="btn btn-primary" onclick="analyzeText()">Analyze Now</button>
-        <button class="btn" onclick="saveNoteFromAnalyzer()">💾 Save to Library</button>
+        <button class="btn" onclick="saveNoteFromAnalyzer()">💾 Save</button>
       </div>
       <div id="analyzeOutput" class="output-box" style="display:none;"></div>
     </div>
@@ -177,70 +228,62 @@
   <section id="tab-cite" class="section">
     <div class="card">
       <h2>Instant Citation Generator</h2>
-      <p class="sub">Auto-fill from any discovered paper or enter details manually.</p>
       <div class="grid-2">
         <input id="citeAuthor" placeholder="Author(s) e.g. Vaswani, A." />
         <input id="citeYear" placeholder="Year e.g. 2024" />
-        <input id="citeTitle" placeholder="Paper or Article Title" />
-        <input id="citeJournal" placeholder="Journal / Conference / Source" />
+        <input id="citeTitle" placeholder="Paper Title" />
+        <input id="citeJournal" placeholder="Journal / Source" />
       </div>
-      <input id="citeUrl" style="margin-top:12px;" placeholder="DOI or URL (optional)" />
+      <input id="citeUrl" style="margin-top:10px;" placeholder="DOI or URL (optional)" />
       <div class="input-row">
         <button class="btn btn-primary" onclick="generateCitations()">Generate Citations</button>
       </div>
-      <div id="citeOutput" style="margin-top:12px;"></div>
+      <div id="citeOutput" style="margin-top:10px;"></div>
     </div>
   </section>
 
   <section id="tab-library" class="section">
     <div class="card">
-      <h2>Your Saved Research Library</h2>
-      <p class="sub">Stored privately on your device so you can read offline inside the Peeni app.</p>
+      <h2>Saved Research Library</h2>
       <div class="input-row">
         <input id="quickNoteTitle" placeholder="Note title..." />
         <button class="btn btn-primary" onclick="addQuickNote()">+ Add Note</button>
       </div>
-      <textarea id="quickNoteBody" rows="3" style="margin-top:10px;" placeholder="Write your research note, hypothesis, or idea..."></textarea>
+      <textarea id="quickNoteBody" rows="3" style="margin-top:10px;" placeholder="Write your research note or idea..."></textarea>
     </div>
     <div id="libraryList"></div>
   </section>
 
   <section id="tab-app" class="section">
     <div class="card">
-      <h2>Install Peeni as an App (PWA & Android)</h2>
-      <p class="sub">Peeni works as an installable Progressive Web App on Android, iPhone, and Desktop.</p>
-      <div class="input-row">
-        <button class="btn btn-primary" onclick="installApp()">📲 Install Peeni App Now</button>
-      </div>
-      <div class="output-box">
-<strong>How to install on Phone:</strong>
-• Android (Chrome): Tap ⋮ Menu → "Install app" or "Add to Home screen".
-• iPhone (Safari): Tap Share (□↑) → "Add to Home Screen".
-• Android APK: Host this site on GitHub Pages and paste your URL into PWABuilder.com to download an APK.
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Optional: Connect Free Google Gemini AI</h2>
-      <p class="sub">Get a free API key from Google AI Studio (aistudio.google.com). Your key stays saved only in your own browser.</p>
+      <h2>Connect Free Google Gemini AI (Recommended)</h2>
+      <p class="sub">Without an API key, Peeni answers basic questions and fetches topic summaries. To make Peeni think and chat like a full AI, paste your free Gemini API key from <strong>aistudio.google.com</strong>:</p>
       <div class="grid-2">
         <input id="geminiKeyInput" type="password" placeholder="Paste Gemini API Key (AIza...)" />
-        <input id="geminiModelInput" value="gemini-3.5-flash-lite" placeholder="Model ID" />
+        <input id="geminiModelInput" value="gemini-3.5-flash-lite" placeholder="Model ID (e.g. gemini-3.5-flash-lite)" />
       </div>
       <div class="input-row">
         <button class="btn btn-primary" onclick="saveSettings()">Save AI Key</button>
         <button class="btn" onclick="clearSettings()">Clear Key</button>
       </div>
     </div>
+
+    <div class="card">
+      <h2>Install Peeni App</h2>
+      <p class="sub">Android (Chrome): Tap ⋮ → Add to Home screen → Install. iPhone (Safari): Tap Share → Add to Home Screen.</p>
+      <div class="input-row">
+        <button class="btn btn-primary" onclick="installApp()">📲 Install Peeni App</button>
+      </div>
+    </div>
   </section>
 </main>
 
 <nav class="mobile-nav">
-  <button class="active" onclick="switchTab('search', this)"><span>🔍</span>Discover</button>
+  <button class="active" onclick="switchTab('ai', this)"><span>💬</span>AI Chat</button>
+  <button onclick="switchTab('search', this)"><span>🔍</span>Papers</button>
   <button onclick="switchTab('analyzer', this)"><span>🧠</span>Analyze</button>
   <button onclick="switchTab('cite', this)"><span>📚</span>Cite</button>
   <button onclick="switchTab('library', this)"><span>🗂️</span>Library</button>
-  <button onclick="switchTab('app', this)"><span>📲</span>App</button>
 </nav>
 
 <div id="toast" class="toast"></div>
@@ -248,6 +291,7 @@
 <script>
   let deferredPrompt = null;
   let lastPapers = [];
+  let chatHistory = [];
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -264,7 +308,7 @@
       deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
     } else {
       switchTab('app');
-      showToast('See install steps on the App tab!');
+      showToast('See install steps below!');
     }
   }
 
@@ -284,7 +328,7 @@
   function toggleTheme() {
     document.body.classList.toggle('light');
     const isLight = document.body.classList.contains('light');
-    document.getElementById('themeBtn').textContent = isLight ? '🌙 Dark' : '☀️ Light';
+    document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
     localStorage.setItem('peeni_theme', isLight ? 'light' : 'dark');
   }
   if (localStorage.getItem('peeni_theme') === 'light') toggleTheme();
@@ -295,6 +339,111 @@
     document.querySelectorAll('.desktop-nav .tab-btn, .mobile-nav button').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     if (name === 'library') renderLibrary();
+  }
+
+  function updateBadge() {
+    const hasKey = !!localStorage.getItem('peeni_gemini_key');
+    document.getElementById('aiStatusBadge').textContent = hasKey ? '✨ Gemini AI' : 'Smart Mode';
+  }
+  updateBadge();
+
+  function appendChat(role, text) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.innerHTML = `<span class="msg-label">${role === 'user' ? 'You' : 'Peeni AI'}</span>${esc(text)}`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function quickAsk(q) {
+    document.getElementById('chatInput').value = q;
+    sendChat();
+  }
+
+  function clearChat() {
+    chatHistory = [];
+    document.getElementById('chatMessages').innerHTML = `
+      <div class="msg bot">
+        <span class="msg-label">Peeni AI</span>Chat cleared! Hi, I'm <strong>Peeni</strong>. How can I help with your research today?
+      </div>`;
+  }
+
+  async function sendChat() {
+    const input = document.getElementById('chatInput');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    appendChat('user', q);
+
+    const loadingMsg = appendChat('bot', 'Thinking...');
+    const apiKey = localStorage.getItem('peeni_gemini_key');
+    const model = localStorage.getItem('peeni_gemini_model') || 'gemini-3.5-flash-lite';
+
+    if (apiKey) {
+      chatHistory.push({ role: 'user', parts: [{ text: q }] });
+      try {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: "You are Peeni, a friendly, brilliant AI Research Assistant inside the Peeni app. Always say your name is Peeni when asked. Give clear, accurate, well-structured answers." }]
+            },
+            contents: chatHistory.slice(-10)
+          })
+        });
+        const data = await resp.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+          loadingMsg.innerHTML = `<span class="msg-label">Peeni AI ✨</span>${esc(reply)}`;
+          return;
+        } else if (data?.error?.message) {
+          loadingMsg.innerHTML = `<span class="msg-label">Peeni AI</span>Gemini API error: ${esc(data.error.message)}\nCheck your API key or model in ⚙️ AI Key.`;
+          return;
+        }
+      } catch (e) {}
+    }
+
+    const lower = q.toLowerCase();
+    if (/^(hi|hello|hey|salam|assalam|yo)\b/.test(lower)) {
+      loadingMsg.innerHTML = `<span class="msg-label">Peeni AI</span>Hello! 👋 I'm <strong>Peeni</strong>, your AI Research Assistant. Ask me any question, or switch tabs to search academic papers and generate citations!`;
+      return;
+    }
+    if (/(your name|who are you|what are you|introduce yourself|who made you)/.test(lower)) {
+      loadingMsg.innerHTML = `<span class="msg-label">Peeni AI</span>My name is <strong>Peeni</strong>! 🤖 I am your AI Research Assistant built to explain concepts, analyze abstracts, discover peer-reviewed papers, and format citations.`;
+      return;
+    }
+    if (/(what can you do|help me|your features|how to use)/.test(lower)) {
+      loadingMsg.innerHTML = `<span class="msg-label">Peeni AI</span>Here is what I can do for you:\n• 💬 Answer questions & explain topics right here\n• 🔍 Discover real academic papers (Papers tab)\n• 🧠 Summarize abstracts (Analyze tab)\n• 📚 Generate APA, MLA, IEEE & Chicago citations (Cite tab)\n• 🗂️ Save notes offline (Library tab)\n\nTip: Add a free Gemini API key in ⚙️ AI Key for full AI writing & reasoning!`;
+      return;
+    }
+
+    const topic = lower.replace(/^(what is|what are|who is|explain|tell me about|define|how does|how do|why is)\s+/i, '').replace(/[?!.]+$/, '').trim() || q;
+    try {
+      const [wikiRes, oaRes] = await Promise.all([
+        fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(topic)}&gsrlimit=1&prop=extracts&exintro=true&explaintext=true&format=json&origin=*`),
+        fetch(`https://api.openalex.org/works?search=${encodeURIComponent(topic)}&per-page=2`)
+      ]);
+      const wikiData = await wikiRes.json();
+      const oaData = await oaRes.json();
+
+      const pages = wikiData?.query?.pages ? Object.values(wikiData.query.pages) : [];
+      const summary = pages[0]?.extract ? pages[0].extract.slice(0, 750) + (pages[0].extract.length > 750 ? '...' : '') : '';
+      const papers = (oaData?.results || []).slice(0, 2).map(w => `• ${w.title} (${w.publication_year || 'n.d.'})`).join('\n');
+
+      let reply = '';
+      if (summary) reply += `${summary}\n\n`;
+      if (papers) reply += `📚 Related Research Papers:\n${papers}\n\n`;
+      if (!reply) reply = `I couldn't find a direct summary for "${q}". Try rephrasing, or add a free Google Gemini API key in ⚙️ AI Key for full AI answers!`;
+      else reply += `💡 Want deeper conversational answers? Add your free Gemini API key in ⚙️ AI Key.`;
+
+      loadingMsg.innerHTML = `<span class="msg-label">Peeni AI</span>${esc(reply)}`;
+    } catch (e) {
+      loadingMsg.innerHTML = `<span class="msg-label">Peeni AI</span>Please check your internet connection, or add a Gemini API key in ⚙️ AI Key.`;
+    }
   }
 
   function reconstructAbstract(inv) {
@@ -333,9 +482,9 @@
         <div class="paper-item">
           <div class="paper-title">${esc(p.title)}</div>
           <div class="paper-meta">${esc(p.authors)} • ${esc(p.year)} • ${esc(p.source)} • <strong>${p.citations} citations</strong></div>
-          <p class="sub">${esc(p.abstract ? p.abstract.slice(0, 240) + '...' : 'No abstract preview available.')}</p>
+          <p class="sub">${esc(p.abstract ? p.abstract.slice(0, 220) + '...' : 'No abstract preview available.')}</p>
           <div class="paper-actions">
-            ${p.abstract ? `<button class="btn btn-primary btn-sm" onclick="sendToAnalyzer(${i})">🧠 Analyze Abstract</button>` : ''}
+            ${p.abstract ? `<button class="btn btn-primary btn-sm" onclick="sendToAnalyzer(${i})">🧠 Analyze</button>` : ''}
             <button class="btn btn-sm" onclick="sendToCite(${i})">📚 Cite</button>
             <button class="btn btn-sm" onclick="savePaper(${i})">💾 Save</button>
             ${p.url ? `<a class="btn btn-sm" href="${esc(p.url)}" target="_blank" rel="noopener">↗ Open</a>` : ''}
@@ -376,7 +525,7 @@
     const model = localStorage.getItem('peeni_gemini_model') || 'gemini-3.5-flash-lite';
 
     if (apiKey) {
-      out.textContent = 'Analyzing with Gemini AI...';
+      out.textContent = 'Peeni AI is analyzing...';
       const prompts = {
         summary: 'Summarize this research text into: 1) Core Objective, 2) Key Findings, 3) Methodology/Takeaways.',
         questions: 'Based on this research text, list 4 sharp research questions and 2 potential research gaps.',
@@ -403,11 +552,10 @@
     const keywords = Object.entries(freq).sort((a,b) => b[1]-a[1]).slice(0,6).map(x => x[0]);
 
     out.textContent =
-      `📊 Offline Research Breakdown (${words.length} words • ~${Math.max(1, Math.ceil(words.length/200))} min read)\n\n` +
-      `🔑 Top Concepts: ${keywords.join(', ') || 'General Research'}\n\n` +
-      `📌 Key Highlights:\n• ${sentences.slice(0, 3).join('\n• ')}\n\n` +
-      `💡 Suggested Next Questions:\n1. How does ${keywords[0] || 'this approach'} compare to existing methods?\n2. What limitations or sample constraints apply here?\n\n` +
-      `(Tip: Add a free Google Gemini API key in the "App & AI Setup" tab for full AI reasoning.)`;
+      `📊 Offline Breakdown (${words.length} words • ~${Math.max(1, Math.ceil(words.length/200))} min read)\n\n` +
+      `🔑 Key Concepts: ${keywords.join(', ') || 'General Research'}\n\n` +
+      `📌 Highlights:\n• ${sentences.slice(0, 3).join('\n• ')}\n\n` +
+      `(Add a free Gemini API key in ⚙️ AI Key for full AI synthesis.)`;
   }
 
   function generateCitations() {
@@ -439,12 +587,8 @@
     showToast('Citation copied!');
   }
 
-  function getLib() {
-    return JSON.parse(localStorage.getItem('peeni_library') || '[]');
-  }
-  function saveLib(items) {
-    localStorage.setItem('peeni_library', JSON.stringify(items));
-  }
+  function getLib() { return JSON.parse(localStorage.getItem('peeni_library') || '[]'); }
+  function saveLib(items) { localStorage.setItem('peeni_library', JSON.stringify(items)); }
   function savePaper(i) {
     const p = lastPapers[i];
     const lib = getLib();
@@ -458,7 +602,7 @@
     const lib = getLib();
     lib.unshift({ id: Date.now(), title: 'AI Analysis Note', body });
     saveLib(lib);
-    showToast('Analysis saved to Library!');
+    showToast('Saved to Library!');
   }
   function addQuickNote() {
     const title = document.getElementById('quickNoteTitle').value.trim() || 'Research Note';
@@ -480,7 +624,7 @@
     const lib = getLib();
     const el = document.getElementById('libraryList');
     if (!lib.length) {
-      el.innerHTML = '<div class="card"><p class="sub">Your library is empty. Save papers or notes to view them offline!</p></div>';
+      el.innerHTML = '<div class="card"><p class="sub">Your library is empty.</p></div>';
       return;
     }
     el.innerHTML = lib.map(item => `
@@ -499,11 +643,13 @@
     const model = document.getElementById('geminiModelInput').value.trim() || 'gemini-3.5-flash-lite';
     localStorage.setItem('peeni_gemini_key', key);
     localStorage.setItem('peeni_gemini_model', model);
-    showToast('Gemini AI settings saved!');
+    updateBadge();
+    showToast('Gemini AI enabled!');
   }
   function clearSettings() {
     localStorage.removeItem('peeni_gemini_key');
     document.getElementById('geminiKeyInput').value = '';
+    updateBadge();
     showToast('API key removed');
   }
   document.getElementById('geminiKeyInput').value = localStorage.getItem('peeni_gemini_key') || '';
