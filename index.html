@@ -9,7 +9,6 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <script src="https://js.puter.com/v2/"></script>
   <style>
     :root {
       --bg: #131314;
@@ -322,7 +321,7 @@
             onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(); }"></textarea>
           <button class="send-btn" onclick="sendChat()" title="Send">↑</button>
         </div>
-        <div class="composer-note">Tip: Type "make a photo of..." in chat or use 🎨 Create Photos (limit: 5 photos per 24h).</div>
+        <div class="composer-note">Tip: Type "make a photo of..." in chat or use 🎨 Create Photos (limit: 5 photos per 24h, no login needed).</div>
       </div>
     </div>
 
@@ -332,7 +331,7 @@
         <div class="tool-inner">
           <div class="card">
             <h2>Peeni AI Photo Studio</h2>
-            <p class="sub">Describe any image, illustration, or diagram. Each user can generate up to <strong>5 photos every 24 hours</strong>.</p>
+            <p class="sub">Describe any image, illustration, or diagram—starts generating immediately with no login required (limit: <strong>5 photos every 24 hours</strong>).</p>
 
             <div class="quota-banner">
               <span id="studioQuotaText">🎨 5 of 5 photos remaining today</span>
@@ -343,11 +342,11 @@
 
             <div class="input-row">
               <select id="photoStyle" class="field" style="max-width:220px;">
-                <option value="photorealistic, ultra detailed, 8k photography">📷 Photorealistic</option>
+                <option value="photorealistic, ultra detailed, sharp focus, 8k photography">📷 Photorealistic</option>
                 <option value="cinematic lighting, dramatic atmosphere, 4k">🎬 Cinematic</option>
                 <option value="3D octane render, clean studio lighting">🧊 3D Render</option>
                 <option value="digital art illustration, vibrant colors">🎨 Digital Art</option>
-                <option value="scientific textbook diagram, clean labeled illustration">🔬 Scientific Illustration</option>
+                <option value="scientific textbook diagram, clean illustration">🔬 Scientific Illustration</option>
                 <option value="anime style artwork, crisp lines">✨ Anime</option>
               </select>
               <button id="genPhotoBtn" class="btn btn-primary" onclick="generatePhotoFromStudio()">🎨 Generate Photo</button>
@@ -445,7 +444,7 @@
         <div class="tool-inner">
           <div class="card">
             <h2>AI Settings</h2>
-            <p class="sub">Paste your free Google Gemini API key from <strong>aistudio.google.com</strong> for full AI chat. Photo generation works automatically via Puter.</p>
+            <p class="sub">Paste your free Google Gemini API key from <strong>aistudio.google.com</strong> for full AI chat. Photo generation runs automatically with zero login required.</p>
             <div class="grid-2">
               <input id="geminiKeyInput" class="field" type="password" placeholder="Paste Gemini API Key (AIza...)" />
               <input id="geminiModelInput" class="field" value="gemini-3.5-flash-lite" placeholder="Chat Model ID" />
@@ -592,13 +591,53 @@
   }
   setInterval(updateQuotaUI, 30000);
 
-  /* CORE IMAGE GENERATOR */
-  async function createImageDataUrl(promptText) {
-    if (typeof puter !== 'undefined' && puter.ai && puter.ai.txt2img) {
-      const imgEl = await puter.ai.txt2img(promptText);
-      if (imgEl && imgEl.src) return imgEl.src;
+  /* NO-LOGIN IMAGE GENERATOR (AI HORDE ANONYMOUS API) */
+  async function createImageDataUrl(promptText, onProgress) {
+    if (onProgress) onProgress('🎨 Starting image creation...');
+    const startRes = await fetch('https://stablehorde.net/api/v2/generate/async', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': '0000000000',
+        'Client-Agent': 'PeeniAI:1.0:github'
+      },
+      body: JSON.stringify({
+        prompt: promptText,
+        params: { width: 512, height: 512, steps: 20, n: 1 },
+        nsfw: false,
+        r2: false
+      })
+    });
+
+    const startData = await startRes.json();
+    if (!startRes.ok || !startData.id) {
+      throw new Error(startData.message || 'Could not start image generation. Try again in a moment.');
     }
-    throw new Error('Image engine not ready. Please check your internet connection and allow the Puter popup if prompted.');
+
+    const jobId = startData.id;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      await new Promise(r => setTimeout(r, 3000));
+      const checkRes = await fetch(`https://stablehorde.net/api/v2/generate/check/${jobId}`, {
+        headers: { 'Client-Agent': 'PeeniAI:1.0:github' }
+      });
+      const check = await checkRes.json();
+      if (check.faulted) throw new Error('Image worker had an error. Please try again.');
+      if (check.done) break;
+
+      if (onProgress) {
+        const wait = check.wait_time ? `~${check.wait_time}s left` : 'processing';
+        const qpos = check.queue_position ? ` (Queue #${check.queue_position})` : '';
+        onProgress(`🎨 Creating your photo... ${wait}${qpos}`);
+      }
+    }
+
+    const finalRes = await fetch(`https://stablehorde.net/api/v2/generate/status/${jobId}`, {
+      headers: { 'Client-Agent': 'PeeniAI:1.0:github' }
+    });
+    const finalData = await finalRes.json();
+    const img = finalData?.generations?.[0]?.img;
+    if (!img) throw new Error('Generation timed out. Please try again.');
+    return img.startsWith('http') ? img : `data:image/webp;base64,${img}`;
   }
 
   function saveToGallery(prompt, src) {
@@ -630,7 +669,7 @@
   function downloadDataOrUrl(src, filename) {
     const a = document.createElement('a');
     a.href = src;
-    a.download = filename || 'peeni-photo.png';
+    a.download = filename || 'peeni-photo.webp';
     a.target = '_blank';
     document.body.appendChild(a);
     a.click();
@@ -638,7 +677,7 @@
   }
 
   function downloadPhoto(idx) {
-    if (sessionPhotos[idx]) downloadDataOrUrl(sessionPhotos[idx].src, `peeni-${sessionPhotos[idx].id}.png`);
+    if (sessionPhotos[idx]) downloadDataOrUrl(sessionPhotos[idx].src, `peeni-${sessionPhotos[idx].id}.webp`);
   }
 
   function deletePhoto(id) {
@@ -662,10 +701,10 @@
 
     btn.disabled = true;
     status.style.display = 'block';
-    status.textContent = '🎨 Generating your photo... (first use may ask you to sign into a free Puter popup)';
+    status.textContent = '🎨 Creating your photo...';
 
     try {
-      const src = await createImageDataUrl(fullPrompt);
+      const src = await createImageDataUrl(fullPrompt, (msg) => { status.textContent = msg; });
       recordPhotoUse();
       saveToGallery(rawPrompt, src);
       renderGallery();
@@ -736,7 +775,7 @@
         <div class="welcome-screen">
           <div class="welcome-logo">P</div>
           <h1>Hello, I'm Peeni</h1>
-          <p>Ask research questions, brainstorm ideas, or ask me to generate photos (5 per 24h).</p>
+          <p>Ask research questions, brainstorm ideas, or ask me to generate photos (5 per 24h, no login needed).</p>
           <div class="starter-grid">
             <div class="starter-card" onclick="quickAsk('What is your name and what can you do?')">
               <strong>Who are you?</strong>
@@ -763,7 +802,7 @@
     container.innerHTML = chat.messages.map((m, idx) => `
       <div class="msg-row ${m.role}">
         ${m.role === 'model' ? '<div class="avatar">P</div>' : ''}
-        <div class="bubble">${esc(m.text)}${m.image ? `<img class="chat-img" src="${esc(m.image)}" alt="Generated photo" />` : ''}${m.role === 'model' && m.text !== 'Thinking...' && m.text !== '🎨 Generating your photo...' ? `
+        <div class="bubble" id="msg-bubble-${idx}">${esc(m.text)}${m.image ? `<img class="chat-img" src="${esc(m.image)}" alt="Generated photo" />` : ''}${m.role === 'model' && !m.loading ? `
           <div class="msg-actions">
             ${m.text ? `<button class="mini-btn" onclick="copyChatMsg(${idx})">📋 Copy</button>` : ''}
             ${m.image ? `<button class="mini-btn" onclick="downloadChatImg(${idx})">⬇ Download Photo</button>` : ''}
@@ -787,7 +826,7 @@
   function downloadChatImg(idx) {
     const chat = getChats().find(c => c.id === activeChatId);
     if (chat && chat.messages[idx] && chat.messages[idx].image) {
-      downloadDataOrUrl(chat.messages[idx].image, `peeni-chat-${idx}.png`);
+      downloadDataOrUrl(chat.messages[idx].image, `peeni-chat-${idx}.webp`);
     }
   }
 
@@ -817,7 +856,8 @@
 
     const wantsImage = isImageRequest(q);
     chat.messages.push({ role: 'user', text: q });
-    chat.messages.push({ role: 'model', text: wantsImage ? '🎨 Generating your photo...' : 'Thinking...' });
+    const botMsgIdx = chat.messages.length;
+    chat.messages.push({ role: 'model', text: wantsImage ? '🎨 Starting image creation...' : 'Thinking...', loading: true });
     saveChats(chats);
     renderHistory();
     renderMessages();
@@ -829,7 +869,10 @@
       } else {
         const cleanPrompt = q.replace(/^(\/image|\/photo|(please\s+)?(make|create|generate|draw|paint|render|design)\s+(me\s+)?(a|an|some)?\s*(photo|picture|image|pic|art|illustration|drawing|logo)\s*(of|about|showing)?)/i, '').trim() || q;
         try {
-          const src = await createImageDataUrl(cleanPrompt);
+          const src = await createImageDataUrl(cleanPrompt, (statusMsg) => {
+            const b = document.getElementById(`msg-bubble-${botMsgIdx}`);
+            if (b) b.textContent = statusMsg;
+          });
           recordPhotoUse();
           saveToGallery(cleanPrompt, src);
           replyObj = {
@@ -847,7 +890,7 @@
     chats = getChats();
     chat = chats.find(c => c.id === activeChatId);
     if (chat) {
-      chat.messages[chat.messages.length - 1] = { role: 'model', ...replyObj };
+      chat.messages[botMsgIdx] = { role: 'model', ...replyObj, loading: false };
       saveChats(chats);
       renderMessages();
     }
@@ -885,7 +928,7 @@
       return "My name is Peeni! I am your AI Research Assistant & Photo Studio—I can answer questions, make up to 5 photos every 24 hours, discover academic papers, analyze abstracts, and generate citations.";
     }
     if (/(what can you do|help me|your features|how to use)/.test(lower)) {
-      return "Here is what I can do:\n• Chat & answer questions\n• Create AI photos (5 photos per 24 hours)\n• Search real peer-reviewed papers (Discover Papers)\n• Summarize abstracts (Abstract Analyzer)\n• Format APA, MLA, IEEE & Chicago citations\n• Save notes offline (Saved Library)";
+      return "Here is what I can do:\n• Chat & answer questions\n• Create AI photos (5 photos per 24 hours, no login needed)\n• Search real peer-reviewed papers (Discover Papers)\n• Summarize abstracts (Abstract Analyzer)\n• Format APA, MLA, IEEE & Chicago citations\n• Save notes offline (Saved Library)";
     }
 
     const topic = lower.replace(/^(what is|what are|who is|explain|tell me about|define|how does|how do|why is)\s+/i, '').replace(/[?!.]+$/, '').trim() || q;
