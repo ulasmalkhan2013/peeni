@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Peeni — AI Research & Photo Studio</title>
   <meta name="theme-color" content="#131314" />
-  <meta name="description" content="Peeni: AI Research Assistant, Photo Generator, Paper Discovery & Citations." />
+  <meta name="description" content="Peeni: AI Research Assistant, Fast Photo Generator, Paper Discovery & Citations." />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -157,7 +157,7 @@
     .msg-row.user .bubble { background: var(--user-bubble); padding: 11px 16px; border-radius: 18px 18px 4px 18px; }
     .msg-row.model .bubble { padding: 4px 2px; max-width: 100%; flex: 1; }
     .chat-img {
-      display: block; max-width: 360px; width: 100%; border-radius: 14px;
+      display: block; max-width: 380px; width: 100%; border-radius: 14px;
       margin-top: 8px; border: 1px solid var(--border);
     }
     .msg-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
@@ -285,7 +285,7 @@
 
     <div class="sidebar-bottom">
       <button class="side-item" id="nav-settings" onclick="openView('settings', 'Settings')">
-        <span class="side-item-left"><span>⚙️</span><span class="side-item-text">Settings & AI Key</span></span>
+        <span class="side-item-left"><span>⚙️</span><span class="side-item-text">Settings</span></span>
       </button>
       <button class="side-item" onclick="toggleTheme()">
         <span class="side-item-left"><span id="themeIcon">☀️</span><span class="side-item-text" id="themeLabel">Light Mode</span></span>
@@ -321,7 +321,7 @@
             onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(); }"></textarea>
           <button class="send-btn" onclick="sendChat()" title="Send">↑</button>
         </div>
-        <div class="composer-note">Tip: Type "make a photo of..." in chat or use 🎨 Create Photos (limit: 15 photos per 24h, no login needed).</div>
+        <div class="composer-note">Tip: Type "make a photo of..." in chat or use 🎨 Create Photos (limit: 15 photos per 24h).</div>
       </div>
     </div>
 
@@ -331,14 +331,14 @@
         <div class="tool-inner">
           <div class="card">
             <h2>Peeni AI Photo Studio</h2>
-            <p class="sub">Describe any image, illustration, or diagram—starts generating immediately with no login required (limit: <strong>15 photos every 24 hours</strong>).</p>
+            <p class="sub">Describe any image, illustration, or diagram—creates HD photos in seconds (limit: <strong>15 photos every 24 hours</strong>).</p>
 
             <div class="quota-banner">
               <span id="studioQuotaText">🎨 15 of 15 photos remaining today</span>
               <span id="studioResetText" style="color:var(--muted); font-size:0.8rem;">24-hour rolling window</span>
             </div>
 
-            <textarea id="photoPrompt" class="field" rows="3" style="margin-top:12px;" placeholder="Describe the photo you want to create (e.g., A futuristic DNA research lab glowing in neon blue, ultra-detailed)..."></textarea>
+            <textarea id="photoPrompt" class="field" rows="3" style="margin-top:12px;" placeholder="Describe the photo you want to create (e.g., A glowing futuristic library in space, ultra-detailed)..."></textarea>
 
             <div class="input-row">
               <select id="photoStyle" class="field" style="max-width:220px;">
@@ -382,7 +382,7 @@
         <div class="tool-inner">
           <div class="card">
             <h2>Paper & Abstract Analyzer</h2>
-            <p class="sub">Paste any research abstract or paragraph for structured analysis.</p>
+            <p class="sub">Paste any research abstract or paragraph for AI analysis.</p>
             <textarea id="analyzeInput" class="field" rows="6" style="margin-top:10px;" placeholder="Paste an abstract or research text..."></textarea>
             <div class="input-row">
               <select id="analyzeMode" class="field" style="max-width:240px;">
@@ -443,25 +443,14 @@
       <div class="tool-scroll">
         <div class="tool-inner">
           <div class="card">
-            <h2>AI Settings</h2>
-            <p class="sub">Paste your free Google Gemini API key from <strong>aistudio.google.com</strong> for full AI chat. Photo generation runs automatically with zero login required.</p>
-            <div class="grid-2">
-              <input id="geminiKeyInput" class="field" type="password" placeholder="Paste Gemini API Key (AIza...)" />
-              <input id="geminiModelInput" class="field" value="gemini-3.5-flash-lite" placeholder="Chat Model ID" />
-            </div>
-            <div class="input-row">
-              <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
-              <button class="btn" onclick="clearSettings()">Remove Key</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h2>Data & App</h2>
+            <h2>Data & Preferences</h2>
+            <p class="sub">Manage your chat history, saved photos, and app installation.</p>
             <div class="input-row">
               <button class="btn" onclick="clearAllHistory()">🗑️ Clear Chat History</button>
+              <button class="btn" onclick="clearAllPhotos()">🖼️ Clear Photo Gallery</button>
               <button class="btn btn-primary" onclick="installApp()">📲 Install Peeni App</button>
             </div>
-            <div class="output-box"><strong>Install on Phone:</strong>
+            <div class="output-box"><strong>Install Peeni on Your Phone:</strong>
 • Android (Chrome): Tap ⋮ → Add to Home screen → Install.
 • iPhone (Safari): Tap Share → Add to Home Screen.</div>
           </div>
@@ -474,6 +463,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
+  const PEENI_WORKER_URL = 'https://peeni-ai.ulasmalbhai.workers.dev';
   const MAX_PHOTOS_24H = 15;
   const DAY_MS = 24 * 60 * 60 * 1000;
   let deferredPrompt = null;
@@ -591,53 +581,19 @@
   }
   setInterval(updateQuotaUI, 30000);
 
-  /* NO-LOGIN IMAGE GENERATOR (AI HORDE ANONYMOUS API) */
+  /* FAST CLOUDFLARE WORKERS AI PHOTO GENERATOR */
   async function createImageDataUrl(promptText, onProgress) {
-    if (onProgress) onProgress('🎨 Starting image creation...');
-    const startRes = await fetch('https://stablehorde.net/api/v2/generate/async', {
+    if (onProgress) onProgress('🎨 Creating HD photo...');
+    const res = await fetch(`${PEENI_WORKER_URL}/image`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': '0000000000',
-        'Client-Agent': 'PeeniAI:1.0:github'
-      },
-      body: JSON.stringify({
-        prompt: promptText,
-        params: { width: 512, height: 512, steps: 20, n: 1 },
-        nsfw: false,
-        r2: false
-      })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'image', prompt: promptText })
     });
-
-    const startData = await startRes.json();
-    if (!startRes.ok || !startData.id) {
-      throw new Error(startData.message || 'Could not start image generation. Try again in a moment.');
+    const data = await res.json();
+    if (!res.ok || !data.image) {
+      throw new Error(data?.error?.message || 'Could not generate photo. Make sure AI binding is added in Cloudflare.');
     }
-
-    const jobId = startData.id;
-    for (let attempt = 0; attempt < 60; attempt++) {
-      await new Promise(r => setTimeout(r, 3000));
-      const checkRes = await fetch(`https://stablehorde.net/api/v2/generate/check/${jobId}`, {
-        headers: { 'Client-Agent': 'PeeniAI:1.0:github' }
-      });
-      const check = await checkRes.json();
-      if (check.faulted) throw new Error('Image worker had an error. Please try again.');
-      if (check.done) break;
-
-      if (onProgress) {
-        const wait = check.wait_time ? `~${check.wait_time}s left` : 'processing';
-        const qpos = check.queue_position ? ` (Queue #${check.queue_position})` : '';
-        onProgress(`🎨 Creating your photo... ${wait}${qpos}`);
-      }
-    }
-
-    const finalRes = await fetch(`https://stablehorde.net/api/v2/generate/status/${jobId}`, {
-      headers: { 'Client-Agent': 'PeeniAI:1.0:github' }
-    });
-    const finalData = await finalRes.json();
-    const img = finalData?.generations?.[0]?.img;
-    if (!img) throw new Error('Generation timed out. Please try again.');
-    return img.startsWith('http') ? img : `data:image/webp;base64,${img}`;
+    return data.image;
   }
 
   function saveToGallery(prompt, src) {
@@ -676,7 +632,7 @@
   function downloadDataOrUrl(src, filename) {
     const a = document.createElement('a');
     a.href = src;
-    a.download = filename || 'peeni-photo.webp';
+    a.download = filename || 'peeni-photo.jpg';
     a.target = '_blank';
     document.body.appendChild(a);
     a.click();
@@ -684,13 +640,20 @@
   }
 
   function downloadPhoto(idx) {
-    if (sessionPhotos[idx]) downloadDataOrUrl(sessionPhotos[idx].src, `peeni-${sessionPhotos[idx].id}.webp`);
+    if (sessionPhotos[idx]) downloadDataOrUrl(sessionPhotos[idx].src, `peeni-${sessionPhotos[idx].id}.jpg`);
   }
 
   function deletePhoto(id) {
     sessionPhotos = sessionPhotos.filter(p => p.id !== id);
     try { localStorage.setItem('peeni_photos_gallery', JSON.stringify(sessionPhotos)); } catch (e) {}
     renderGallery();
+  }
+
+  function clearAllPhotos() {
+    sessionPhotos = [];
+    localStorage.removeItem('peeni_photos_gallery');
+    renderGallery();
+    showToast('Photo gallery cleared');
   }
 
   async function generatePhotoFromStudio() {
@@ -708,7 +671,7 @@
 
     btn.disabled = true;
     status.style.display = 'block';
-    status.textContent = '🎨 Creating your photo...';
+    status.textContent = '🎨 Creating HD photo...';
 
     try {
       const src = await createImageDataUrl(fullPrompt, (msg) => { status.textContent = msg; });
@@ -782,7 +745,7 @@
         <div class="welcome-screen">
           <div class="welcome-logo">P</div>
           <h1>Hello, I'm Peeni</h1>
-          <p>Ask research questions, brainstorm ideas, or ask me to generate photos (15 per 24h, no login needed).</p>
+          <p>Your AI Research Assistant & Photo Studio. Ask anything or create up to 15 HD photos every 24 hours.</p>
           <div class="starter-grid">
             <div class="starter-card" onclick="quickAsk('What is your name and what can you do?')">
               <strong>Who are you?</strong>
@@ -833,7 +796,7 @@
   function downloadChatImg(idx) {
     const chat = getChats().find(c => c.id === activeChatId);
     if (chat && chat.messages[idx] && chat.messages[idx].image) {
-      downloadDataOrUrl(chat.messages[idx].image, `peeni-chat-${idx}.webp`);
+      downloadDataOrUrl(chat.messages[idx].image, `peeni-chat-${idx}.jpg`);
     }
   }
 
@@ -864,7 +827,7 @@
     const wantsImage = isImageRequest(q);
     chat.messages.push({ role: 'user', text: q });
     const botMsgIdx = chat.messages.length;
-    chat.messages.push({ role: 'model', text: wantsImage ? '🎨 Starting image creation...' : 'Thinking...', loading: true });
+    chat.messages.push({ role: 'model', text: wantsImage ? '🎨 Creating HD photo...' : 'Thinking...', loading: true });
     saveChats(chats);
     renderHistory();
     renderMessages();
@@ -883,11 +846,11 @@
           recordPhotoUse();
           saveToGallery(cleanPrompt, src);
           replyObj = {
-            text: `Here is your photo! (${getRemainingPhotos()} of ${MAX_PHOTOS_24H} photos left in the next 24h)`,
+            text: `Here is your photo! (${getRemainingPhotos()} of ${MAX_PHOTOS_24H} photos left in 24h)`,
             image: src
           };
         } catch (err) {
-          replyObj.text = '⚠️ ' + (err?.message || 'Could not generate photo. Try again or use 🎨 Create Photos.');
+          replyObj.text = '⚠️ ' + (err?.message || 'Could not generate photo. Please try again.');
         }
       }
     } else {
@@ -904,60 +867,26 @@
   }
 
   async function getPeeniReply(q, history) {
-    const apiKey = localStorage.getItem('peeni_gemini_key');
-    const model = localStorage.getItem('peeni_gemini_model') || 'gemini-3.5-flash-lite';
-
-    if (apiKey) {
-      try {
-        const contents = history.slice(-10).map(m => ({ role: m.role, parts: [{ text: m.text || 'Image generated' }] }));
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: "You are Peeni, a friendly, brilliant AI Research Assistant. Always introduce yourself as Peeni when asked your name. Never refer to yourself as Gemini." }]
-            },
-            contents
-          })
-        });
-        const data = await resp.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (reply) return reply;
-        if (data?.error?.message) return `API Error: ${data.error.message}\nCheck your key or model in ⚙️ Settings.`;
-      } catch (e) {}
-    }
-
-    const lower = q.toLowerCase();
-    if (/^(hi|hello|hey|salam|assalam|yo)\b/.test(lower)) {
-      return `Hello! I'm Peeni, your AI Research Assistant. Ask me any question, or say 'make a photo of...' to create images (${MAX_PHOTOS_24H} per 24h)!`;
-    }
-    if (/(your name|who are you|what are you|introduce yourself|who made you)/.test(lower)) {
-      return `My name is Peeni! I am your AI Research Assistant & Photo Studio—I can answer questions, make up to ${MAX_PHOTOS_24H} photos every 24 hours, discover academic papers, analyze abstracts, and generate citations.`;
-    }
-    if (/(what can you do|help me|your features|how to use)/.test(lower)) {
-      return `Here is what I can do:\n• Chat & answer questions\n• Create AI photos (${MAX_PHOTOS_24H} photos per 24 hours, no login needed)\n• Search real peer-reviewed papers (Discover Papers)\n• Summarize abstracts (Abstract Analyzer)\n• Format APA, MLA, IEEE & Chicago citations\n• Save notes offline (Saved Library)`;
-    }
-
-    const topic = lower.replace(/^(what is|what are|who is|explain|tell me about|define|how does|how do|why is)\s+/i, '').replace(/[?!.]+$/, '').trim() || q;
     try {
-      const [wikiRes, oaRes] = await Promise.all([
-        fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(topic)}&gsrlimit=1&prop=extracts&exintro=true&explaintext=true&format=json&origin=*`),
-        fetch(`https://api.openalex.org/works?search=${encodeURIComponent(topic)}&per-page=2`)
-      ]);
-      const wikiData = await wikiRes.json();
-      const oaData = await oaRes.json();
-      const pages = wikiData?.query?.pages ? Object.values(wikiData.query.pages) : [];
-      const summary = pages[0]?.extract ? pages[0].extract.slice(0, 750) + (pages[0].extract.length > 750 ? '...' : '') : '';
-      const papers = (oaData?.results || []).slice(0, 2).map(w => `• ${w.title} (${w.publication_year || 'n.d.'})`).join('\n');
+      const contents = history.slice(-10).map(m => ({ role: m.role, parts: [{ text: m.text || 'Image generated' }] }));
+      const resp = await fetch(PEENI_WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'gemini-3.5-flash-lite',
+          systemInstruction: {
+            parts: [{ text: "You are Peeni, a friendly, brilliant AI Research Assistant & Photo Studio. Always introduce yourself as Peeni when asked your name. Never refer to yourself as Gemini. Keep answers clear, accurate, and helpful." }]
+          },
+          contents
+        })
+      });
+      const data = await resp.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (reply) return reply;
+      if (data?.error?.message) return `AI Error: ${data.error.message}`;
+    } catch (e) {}
 
-      let out = '';
-      if (summary) out += `${summary}\n\n`;
-      if (papers) out += `Related Research Papers:\n${papers}\n\n`;
-      if (!out) return `I couldn't find a direct summary for "${q}". Try rephrasing, or add an API key in ⚙️ Settings.`;
-      return out + `Tip: Add a free API key in ⚙️ Settings for deeper conversational reasoning.`;
-    } catch (e) {
-      return 'Please check your internet connection, or add an API key in ⚙️ Settings.';
-    }
+    return "I couldn't reach the Peeni AI server right now. Please check your internet connection and try again.";
   }
 
   /* RESEARCH TOOLS */
@@ -1030,39 +959,30 @@
     const out = document.getElementById('analyzeOutput');
     if (!text) return showToast('Paste some text to analyze');
     out.style.display = 'block';
+    out.textContent = 'Analyzing with Peeni AI...';
 
-    const apiKey = localStorage.getItem('peeni_gemini_key');
-    const model = localStorage.getItem('peeni_gemini_model') || 'gemini-3.5-flash-lite';
-    if (apiKey) {
-      out.textContent = 'Analyzing...';
-      const prompts = {
-        summary: 'Summarize this research text into: 1) Core Objective, 2) Key Findings, 3) Methodology/Takeaways.',
-        questions: 'Based on this research text, list 4 sharp research questions and 2 potential research gaps.',
-        simplify: 'Explain this research text in clear, simple plain English for a student.'
-      };
-      try {
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompts[mode] + '\n\n' + text }] }] })
-        });
-        const data = await resp.json();
-        const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (aiText) { out.textContent = aiText; return; }
-      } catch (e) {}
-    }
+    const prompts = {
+      summary: 'Summarize this research text into: 1) Core Objective, 2) Key Findings, 3) Methodology/Takeaways.',
+      questions: 'Based on this research text, list 4 sharp research questions and 2 potential research gaps.',
+      simplify: 'Explain this research text in clear, simple plain English for a student.'
+    };
+    try {
+      const resp = await fetch(PEENI_WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'gemini-3.5-flash-lite',
+          contents: [{ parts: [{ text: prompts[mode] + '\n\n' + text }] }]
+        })
+      });
+      const data = await resp.json();
+      const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (aiText) { out.textContent = aiText; return; }
+    } catch (e) {}
 
     const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
     const words = text.split(/\s+/).filter(Boolean);
-    const stop = new Set(['the','and','for','that','with','this','from','are','was','were','have','has','into','using','study','paper','which','their','also','between','based']);
-    const freq = {};
-    words.map(w => w.toLowerCase().replace(/[^a-z]/g,'')).filter(w => w.length > 4 && !stop.has(w))
-      .forEach(w => freq[w] = (freq[w] || 0) + 1);
-    const keywords = Object.entries(freq).sort((a,b) => b[1]-a[1]).slice(0,6).map(x => x[0]);
-    out.textContent =
-      `Offline Breakdown (${words.length} words • ~${Math.max(1, Math.ceil(words.length/200))} min read)\n\n` +
-      `Top Concepts: ${keywords.join(', ') || 'General Research'}\n\n` +
-      `Highlights:\n• ${sentences.slice(0, 3).join('\n• ')}`;
+    out.textContent = `Offline Breakdown (${words.length} words)\n\n• ${sentences.slice(0, 3).join('\n• ')}`;
   }
 
   function generateCitations() {
@@ -1137,21 +1057,6 @@
     `).join('');
   }
 
-  function saveSettings() {
-    const key = document.getElementById('geminiKeyInput').value.trim();
-    const model = document.getElementById('geminiModelInput').value.trim() || 'gemini-3.5-flash-lite';
-    localStorage.setItem('peeni_gemini_key', key);
-    localStorage.setItem('peeni_gemini_model', model);
-    showToast('Settings saved!');
-  }
-  function clearSettings() {
-    localStorage.removeItem('peeni_gemini_key');
-    document.getElementById('geminiKeyInput').value = '';
-    showToast('API key removed');
-  }
-
-  document.getElementById('geminiKeyInput').value = localStorage.getItem('peeni_gemini_key') || '';
-  document.getElementById('geminiModelInput').value = localStorage.getItem('peeni_gemini_model') || 'gemini-3.5-flash-lite';
   updateQuotaUI();
   renderHistory();
   renderMessages();
