@@ -304,7 +304,7 @@
         <span class="view-title" id="viewTitle">Peeni</span>
       </div>
       <div class="topbar-right">
-        <span class="quota-chip" id="topQuotaChip" onclick="openView('photos', 'Photo Studio')">🎨 5/5 Photos</span>
+        <span class="quota-chip" id="topQuotaChip" onclick="openView('photos', 'Photo Studio')">🎨 15/15 Photos</span>
         <button class="icon-btn" onclick="startNewChat()">＋ New</button>
       </div>
     </header>
@@ -321,7 +321,7 @@
             onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(); }"></textarea>
           <button class="send-btn" onclick="sendChat()" title="Send">↑</button>
         </div>
-        <div class="composer-note">Tip: Type "make a photo of..." in chat or use 🎨 Create Photos (limit: 5 photos per 24h, no login needed).</div>
+        <div class="composer-note">Tip: Type "make a photo of..." in chat or use 🎨 Create Photos (limit: 15 photos per 24h, no login needed).</div>
       </div>
     </div>
 
@@ -331,10 +331,10 @@
         <div class="tool-inner">
           <div class="card">
             <h2>Peeni AI Photo Studio</h2>
-            <p class="sub">Describe any image, illustration, or diagram—starts generating immediately with no login required (limit: <strong>5 photos every 24 hours</strong>).</p>
+            <p class="sub">Describe any image, illustration, or diagram—starts generating immediately with no login required (limit: <strong>15 photos every 24 hours</strong>).</p>
 
             <div class="quota-banner">
-              <span id="studioQuotaText">🎨 5 of 5 photos remaining today</span>
+              <span id="studioQuotaText">🎨 15 of 15 photos remaining today</span>
               <span id="studioResetText" style="color:var(--muted); font-size:0.8rem;">24-hour rolling window</span>
             </div>
 
@@ -474,7 +474,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const MAX_PHOTOS_24H = 5;
+  const MAX_PHOTOS_24H = 15;
   const DAY_MS = 24 * 60 * 60 * 1000;
   let deferredPrompt = null;
   let lastPapers = [];
@@ -543,7 +543,7 @@
     toggleSidebar(false);
   }
 
-  /* 5 PHOTOS PER 24 HOURS QUOTA SYSTEM */
+  /* 15 PHOTOS PER 24 HOURS QUOTA SYSTEM */
   function getActivePhotoTimes() {
     const now = Date.now();
     const raw = JSON.parse(localStorage.getItem('peeni_photo_times') || '[]');
@@ -642,8 +642,15 @@
 
   function saveToGallery(prompt, src) {
     sessionPhotos.unshift({ id: Date.now(), prompt, src });
-    if (sessionPhotos.length > 6) sessionPhotos = sessionPhotos.slice(0, 6);
-    try { localStorage.setItem('peeni_photos_gallery', JSON.stringify(sessionPhotos)); } catch (e) {}
+    if (sessionPhotos.length > MAX_PHOTOS_24H) sessionPhotos = sessionPhotos.slice(0, MAX_PHOTOS_24H);
+    while (sessionPhotos.length > 0) {
+      try {
+        localStorage.setItem('peeni_photos_gallery', JSON.stringify(sessionPhotos));
+        break;
+      } catch (e) {
+        sessionPhotos.pop();
+      }
+    }
   }
 
   function renderGallery() {
@@ -775,7 +782,7 @@
         <div class="welcome-screen">
           <div class="welcome-logo">P</div>
           <h1>Hello, I'm Peeni</h1>
-          <p>Ask research questions, brainstorm ideas, or ask me to generate photos (5 per 24h, no login needed).</p>
+          <p>Ask research questions, brainstorm ideas, or ask me to generate photos (15 per 24h, no login needed).</p>
           <div class="starter-grid">
             <div class="starter-card" onclick="quickAsk('What is your name and what can you do?')">
               <strong>Who are you?</strong>
@@ -865,7 +872,7 @@
     let replyObj = { text: '' };
     if (wantsImage) {
       if (getRemainingPhotos() <= 0) {
-        replyObj.text = `⏳ Daily photo limit reached (5 photos per 24 hours).\n${getResetTimeString()}.`;
+        replyObj.text = `⏳ Daily photo limit reached (${MAX_PHOTOS_24H} photos per 24 hours).\n${getResetTimeString()}.`;
       } else {
         const cleanPrompt = q.replace(/^(\/image|\/photo|(please\s+)?(make|create|generate|draw|paint|render|design)\s+(me\s+)?(a|an|some)?\s*(photo|picture|image|pic|art|illustration|drawing|logo)\s*(of|about|showing)?)/i, '').trim() || q;
         try {
@@ -922,13 +929,13 @@
 
     const lower = q.toLowerCase();
     if (/^(hi|hello|hey|salam|assalam|yo)\b/.test(lower)) {
-      return "Hello! I'm Peeni, your AI Research Assistant. Ask me any question, or say 'make a photo of...' to create images (5 per 24h)!";
+      return `Hello! I'm Peeni, your AI Research Assistant. Ask me any question, or say 'make a photo of...' to create images (${MAX_PHOTOS_24H} per 24h)!`;
     }
     if (/(your name|who are you|what are you|introduce yourself|who made you)/.test(lower)) {
-      return "My name is Peeni! I am your AI Research Assistant & Photo Studio—I can answer questions, make up to 5 photos every 24 hours, discover academic papers, analyze abstracts, and generate citations.";
+      return `My name is Peeni! I am your AI Research Assistant & Photo Studio—I can answer questions, make up to ${MAX_PHOTOS_24H} photos every 24 hours, discover academic papers, analyze abstracts, and generate citations.`;
     }
     if (/(what can you do|help me|your features|how to use)/.test(lower)) {
-      return "Here is what I can do:\n• Chat & answer questions\n• Create AI photos (5 photos per 24 hours, no login needed)\n• Search real peer-reviewed papers (Discover Papers)\n• Summarize abstracts (Abstract Analyzer)\n• Format APA, MLA, IEEE & Chicago citations\n• Save notes offline (Saved Library)";
+      return `Here is what I can do:\n• Chat & answer questions\n• Create AI photos (${MAX_PHOTOS_24H} photos per 24 hours, no login needed)\n• Search real peer-reviewed papers (Discover Papers)\n• Summarize abstracts (Abstract Analyzer)\n• Format APA, MLA, IEEE & Chicago citations\n• Save notes offline (Saved Library)`;
     }
 
     const topic = lower.replace(/^(what is|what are|who is|explain|tell me about|define|how does|how do|why is)\s+/i, '').replace(/[?!.]+$/, '').trim() || q;
