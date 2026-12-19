@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://peeni-ai.ulasmalbhai.workers.dev https://api.openalex.org https://en.wikipedia.org; object-src 'none'; base-uri 'self';" />
   <title>Peeni — AI Research & Photo Studio</title>
   <meta name="theme-color" content="#131314" />
   <meta name="description" content="Peeni: AI Research Assistant, Fast Photo Generator, Paper Discovery & Citations." />
@@ -338,16 +340,16 @@
               <span id="studioResetText" style="color:var(--muted); font-size:0.8rem;">24-hour rolling window</span>
             </div>
 
-            <textarea id="photoPrompt" class="field" rows="3" style="margin-top:12px;" placeholder="Describe the photo you want to create (e.g., A glowing futuristic library in space, ultra-detailed)..."></textarea>
+            <textarea id="photoPrompt" class="field" rows="3" style="margin-top:12px;" placeholder="Describe the photo you want to create (e.g., A glowing futuristic library in space)..."></textarea>
 
             <div class="input-row">
               <select id="photoStyle" class="field" style="max-width:220px;">
-                <option value="photorealistic, ultra detailed, sharp focus, 8k photography">📷 Photorealistic</option>
-                <option value="cinematic lighting, dramatic atmosphere, 4k">🎬 Cinematic</option>
-                <option value="3D octane render, clean studio lighting">🧊 3D Render</option>
-                <option value="digital art illustration, vibrant colors">🎨 Digital Art</option>
-                <option value="scientific textbook diagram, clean illustration">🔬 Scientific Illustration</option>
-                <option value="anime style artwork, crisp lines">✨ Anime</option>
+                <option value="candid DSLR photograph, natural lighting, authentic details">📷 Realistic Photo</option>
+                <option value="cinematic film still, natural depth of field">🎬 Cinematic</option>
+                <option value="clean 3D studio render, soft lighting">🧊 3D Render</option>
+                <option value="modern editorial digital illustration">🎨 Digital Art</option>
+                <option value="scientific textbook diagram, clean labeled illustration">🔬 Scientific Diagram</option>
+                <option value="anime artwork, crisp clean linework">✨ Anime</option>
               </select>
               <button id="genPhotoBtn" class="btn btn-primary" onclick="generatePhotoFromStudio()">🎨 Generate Photo</button>
             </div>
@@ -502,6 +504,10 @@
     }[s]));
   }
 
+  function safeUrl(u) {
+    return /^https?:\/\//i.test(String(u || '').trim()) ? u.trim() : '';
+  }
+
   function toggleSidebar(open) {
     document.getElementById('sidebar').classList.toggle('open', open);
     document.getElementById('backdrop').classList.toggle('show', open);
@@ -533,7 +539,7 @@
     toggleSidebar(false);
   }
 
-  /* 15 PHOTOS PER 24 HOURS QUOTA SYSTEM */
+  /* 15 PHOTOS PER 24 HOURS QUOTA */
   function getActivePhotoTimes() {
     const now = Date.now();
     const raw = JSON.parse(localStorage.getItem('peeni_photo_times') || '[]');
@@ -581,7 +587,7 @@
   }
   setInterval(updateQuotaUI, 30000);
 
-  /* FAST CLOUDFLARE WORKERS AI PHOTO GENERATOR */
+  /* CLOUDFLARE WORKERS AI PHOTO GENERATOR */
   async function createImageDataUrl(promptText, onProgress) {
     if (onProgress) onProgress('🎨 Creating HD photo...');
     const res = await fetch(`${PEENI_WORKER_URL}/image`, {
@@ -591,7 +597,7 @@
     });
     const data = await res.json();
     if (!res.ok || !data.image) {
-      throw new Error(data?.error?.message || 'Could not generate photo. Make sure AI binding is added in Cloudflare.');
+      throw new Error(data?.error?.message || 'Could not generate photo. Please try again.');
     }
     return data.image;
   }
@@ -634,6 +640,7 @@
     a.href = src;
     a.download = filename || 'peeni-photo.jpg';
     a.target = '_blank';
+    a.rel = 'noopener noreferrer';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -872,18 +879,12 @@
       const resp = await fetch(PEENI_WORKER_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'gemini-3.5-flash-lite',
-          systemInstruction: {
-            parts: [{ text: "You are Peeni, a friendly, brilliant AI Research Assistant & Photo Studio. Always introduce yourself as Peeni when asked your name. Never refer to yourself as Gemini. Keep answers clear, accurate, and helpful." }]
-          },
-          contents
-        })
+        body: JSON.stringify({ contents })
       });
       const data = await resp.json();
       const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (reply) return reply;
-      if (data?.error?.message) return `AI Error: ${data.error.message}`;
+      if (data?.error?.message) return `Notice: ${data.error.message}`;
     } catch (e) {}
 
     return "I couldn't reach the Peeni AI server right now. Please check your internet connection and try again.";
@@ -913,7 +914,7 @@
         authors: (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean).join(', ') || 'Unknown Author',
         source: w.primary_location?.source?.display_name || 'Academic Journal',
         citations: w.cited_by_count || 0,
-        url: w.doi || w.id || '',
+        url: safeUrl(w.doi || w.id || ''),
         abstract: reconstructAbstract(w.abstract_inverted_index)
       }));
       if (!lastPapers.length) { box.innerHTML = '<div class="card">No papers found.</div>'; return; }
@@ -926,7 +927,7 @@
             ${p.abstract ? `<button class="btn btn-primary btn-sm" onclick="sendToAnalyzer(${i})">🧠 Analyze</button>` : ''}
             <button class="btn btn-sm" onclick="sendToCite(${i})">📚 Cite</button>
             <button class="btn btn-sm" onclick="savePaper(${i})">💾 Save</button>
-            ${p.url ? `<a class="btn btn-sm" href="${esc(p.url)}" target="_blank" rel="noopener">↗ Open</a>` : ''}
+            ${p.url ? `<a class="btn btn-sm" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">↗ Open</a>` : ''}
           </div>
         </div>
       `).join('');
@@ -971,8 +972,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'gemini-3.5-flash-lite',
-          contents: [{ parts: [{ text: prompts[mode] + '\n\n' + text }] }]
+          contents: [{ parts: [{ text: prompts[mode] + '\n\n' + text.slice(0, 1800) }] }]
         })
       });
       const data = await resp.json();
